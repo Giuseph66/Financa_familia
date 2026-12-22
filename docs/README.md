@@ -1,5 +1,11 @@
 # Finança — Documentação de Execução
 
+> **Atenção (dezembro de 2026):** o app usa **Firebase** (Auth e Firestore), não
+> Supabase nem Drift. As partes de backend, banco local e sync desta pasta são
+> históricas. A IA também mudou: áudio e foto são lidos pelo Gemini, e o que tem
+> valor claro é lançado sem confirmação, com desfazer. O estado atual está no
+> [README da raiz](../README.md).
+
 App mobile de controle financeiro **pessoal e familiar**, offline-first, feito em **Flutter + SQLite (Drift) + Supabase**.
 
 Esta pasta é a especificação completa do produto. Ela existe para ser **executada por um agente de IA**, etapa por etapa, sem precisar de decisões de arquitetura durante o caminho — todas as decisões já estão tomadas e justificadas aqui.

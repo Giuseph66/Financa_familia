@@ -75,25 +75,13 @@ class AuthIllustration extends StatelessWidget {
                 ),
 
                 // Carteira.
-                Positioned(
-                  left: 62,
-                  top: 88,
-                  child: _Wallet(colors: colors),
-                ),
+                Positioned(left: 62, top: 88, child: _Wallet(colors: colors)),
 
                 // Moedas, à frente da carteira.
-                Positioned(
-                  left: 8,
-                  top: 118,
-                  child: _Coins(colors: colors),
-                ),
+                Positioned(left: 8, top: 118, child: _Coins(colors: colors)),
 
                 // Rosca de categorias.
-                Positioned(
-                  left: 196,
-                  top: 108,
-                  child: _Donut(colors: colors),
-                ),
+                Positioned(left: 196, top: 108, child: _Donut(colors: colors)),
               ],
             ),
           ),
@@ -341,11 +329,7 @@ class _DonutPainter extends CustomPainter {
 }
 
 class _Sparkle extends StatelessWidget {
-  const _Sparkle({
-    required this.left,
-    required this.top,
-    required this.color,
-  });
+  const _Sparkle({required this.left, required this.top, required this.color});
 
   final double left;
   final double top;

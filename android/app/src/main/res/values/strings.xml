@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_speak">Falar</string>
+    <string name="shortcut_speak_long">Falar um gasto</string>
+    <string name="shortcut_photo">Foto</string>
+    <string name="shortcut_photo_long">Fotografar um cupom</string>
+    <string name="shortcut_type">Digitar</string>
+    <string name="shortcut_type_long">Digitar um gasto</string>
+    <string name="widget_description">Lance um gasto falando, por foto ou digitando.</string>
+    <string name="widget_label">Lançar gasto</string>
+    <string name="share_label">Lançar no Finança</string>
+</resources>

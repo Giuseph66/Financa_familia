@@ -1,9 +1,10 @@
 import 'package:financa/design_system/components/app_form_field.dart';
 import 'package:financa/design_system/components/auth_layout.dart';
 import 'package:financa/design_system/theme/app_theme.dart';
+import 'package:financa/features/auth/auth_service.dart';
 import 'package:financa/features/auth/presentation/widgets/auth_illustration.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/services.dart';
 
 /// Criação de conta. Mesma moldura do login: o fluxo inteiro tem que
 /// parecer o mesmo app.
@@ -25,7 +26,6 @@ class _SignupScreenState extends State<SignupScreen> {
   var _isLoading = false;
   var _obscurePassword = true;
   String? _errorMessage;
-  String? _infoMessage;
 
   @override
   void dispose() {
@@ -42,31 +42,18 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
-      _infoMessage = null;
     });
 
     try {
-      final response = await Supabase.instance.client.auth.signUp(
+      await AuthService.signUp(
+        name: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        data: {'display_name': _nameController.text.trim()},
       );
-
+      TextInput.finishAutofillContext();
+    } catch (error) {
       if (!mounted) return;
-      setState(() {
-        _infoMessage = response.session == null
-            ? 'Conta criada. Confira seu e-mail para confirmar o cadastro.'
-            : 'Conta criada com sucesso.';
-      });
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      setState(() => _errorMessage = _authErrorMessage(error));
-    } catch (_) {
-      if (!mounted) return;
-      setState(
-        () => _errorMessage =
-            'Não foi possível criar sua conta agora. Verifique sua conexão e tente de novo.',
-      );
+      setState(() => _errorMessage = AuthService.message(error));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -152,10 +139,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 16),
                   AuthFeedbackBanner(message: _errorMessage!, isError: true),
                 ],
-                if (_infoMessage != null) ...[
-                  const SizedBox(height: 16),
-                  AuthFeedbackBanner(message: _infoMessage!, isError: false),
-                ],
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _isLoading ? null : _submit,
@@ -219,29 +202,4 @@ String? _validatePassword(String? value) {
   if (value == null || value.isEmpty) return 'Informe uma senha.';
   if (value.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
   return null;
-}
-
-String _authErrorMessage(AuthException error) {
-  final message = '${error.message} ${error.statusCode ?? ''}'.toLowerCase();
-
-  if (message.contains('already registered') ||
-      message.contains('user already exists') ||
-      message.contains('email_exists')) {
-    return 'Este e-mail já está cadastrado. Tente entrar.';
-  }
-  if (message.contains('password') &&
-      (message.contains('8') || message.contains('weak'))) {
-    return 'Escolha uma senha com pelo menos 8 caracteres.';
-  }
-  if (message.contains('invalid') && message.contains('email')) {
-    return 'Digite um e-mail válido.';
-  }
-  if (message.contains('rate limit') || message.contains('too many')) {
-    return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
-  }
-  if (message.contains('network') || message.contains('fetch')) {
-    return 'Não foi possível conectar. Verifique sua internet e tente de novo.';
-  }
-
-  return 'Não foi possível criar sua conta. Confira os dados e tente de novo.';
 }

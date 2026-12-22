@@ -1,10 +1,7 @@
 import 'package:financa/design_system/components/app_form_field.dart';
 import 'package:financa/design_system/components/auth_layout.dart';
-import 'package:flutter/foundation.dart';
+import 'package:financa/features/auth/auth_service.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-const _mobileAuthCallback = 'financa://auth-callback';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({required this.onBack, super.key});
@@ -41,10 +38,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _message = null;
     });
     try {
-      await Supabase.instance.client.auth.resetPasswordForEmail(
-        email,
-        redirectTo: kIsWeb ? null : _mobileAuthCallback,
-      );
+      await AuthService.sendPasswordReset(email);
       if (mounted) {
         setState(() {
           // Confirmação neutra de propósito: dizer que o e-mail existe
@@ -54,10 +48,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           _messageIsError = false;
         });
       }
-    } on AuthException catch (error) {
+    } catch (error) {
       if (mounted) {
         setState(() {
-          _message = error.message;
+          _message = AuthService.message(error);
           _messageIsError = true;
         });
       }
@@ -125,174 +119,4 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
     );
   }
-}
-
-class UpdatePasswordScreen extends StatefulWidget {
-  const UpdatePasswordScreen({
-    required this.onBack,
-    required this.onPasswordUpdated,
-    super.key,
-  });
-
-  final VoidCallback onBack;
-  final VoidCallback onPasswordUpdated;
-
-  @override
-  State<UpdatePasswordScreen> createState() => _UpdatePasswordScreenState();
-}
-
-class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _password = TextEditingController();
-  final _confirmation = TextEditingController();
-  var _loading = false;
-  var _obscurePassword = true;
-  var _obscureConfirmation = true;
-  String? _message;
-
-  @override
-  void dispose() {
-    _password.dispose();
-    _confirmation.dispose();
-    super.dispose();
-  }
-
-  Future<void> _updatePassword() async {
-    FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
-    setState(() {
-      _loading = true;
-      _message = null;
-    });
-
-    try {
-      await Supabase.instance.client.auth.updateUser(
-        UserAttributes(password: _password.text),
-      );
-      if (mounted) widget.onPasswordUpdated();
-    } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: _loading ? null : widget.onBack,
-          tooltip: 'Cancelar',
-          icon: const Icon(Icons.close_rounded),
-        ),
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const AuthHeadline(
-                    title: 'Crie uma nova senha',
-                    subtitle:
-                        'Escolha uma senha com pelo menos 8 caracteres para proteger sua conta.',
-                  ),
-                  const SizedBox(height: 26),
-                  AppFormField(
-                    label: 'Nova senha',
-                    controller: _password,
-                    hint: 'Mínimo de 8 caracteres',
-                    prefixIcon: Icons.lock_outline_rounded,
-                    enabled: !_loading,
-                    obscureText: _obscurePassword,
-                    autofocus: true,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.newPassword],
-                    validator: _validateNewPassword,
-                    suffixIcon: IconButton(
-                      onPressed: _loading
-                          ? null
-                          : () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 20,
-                      ),
-                      tooltip: _obscurePassword
-                          ? 'Mostrar senha'
-                          : 'Ocultar senha',
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  AppFormField(
-                    label: 'Confirmar nova senha',
-                    controller: _confirmation,
-                    hint: 'Repita a senha',
-                    prefixIcon: Icons.lock_outline_rounded,
-                    enabled: !_loading,
-                    obscureText: _obscureConfirmation,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.newPassword],
-                    validator: (value) {
-                      if (value != _password.text) {
-                        return 'As senhas precisam ser iguais.';
-                      }
-                      return null;
-                    },
-                    onFieldSubmitted: (_) => _updatePassword(),
-                    suffixIcon: IconButton(
-                      onPressed: _loading
-                          ? null
-                          : () => setState(
-                              () =>
-                                  _obscureConfirmation = !_obscureConfirmation,
-                            ),
-                      icon: Icon(
-                        _obscureConfirmation
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 20,
-                      ),
-                      tooltip: _obscureConfirmation
-                          ? 'Mostrar senha'
-                          : 'Ocultar senha',
-                    ),
-                  ),
-                  if (_message != null) ...[
-                    const SizedBox(height: 16),
-                    AuthFeedbackBanner(message: _message!, isError: true),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _loading ? null : _updatePassword,
-                    child: _loading
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : const Text('Salvar nova senha'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-String? _validateNewPassword(String? value) {
-  if (value == null || value.isEmpty) return 'Informe uma senha.';
-  if (value.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
-  return null;
 }

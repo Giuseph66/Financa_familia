@@ -1,15 +1,27 @@
-import 'package:financa/core/supabase/supabase_bootstrap.dart';
-import 'package:financa/core/supabase/supabase_configuration_screen.dart';
+import 'package:financa/core/firebase/firebase_bootstrap.dart';
+import 'package:financa/design_system/components/feedback.dart';
 import 'package:financa/design_system/theme/app_theme.dart';
 import 'package:financa/features/auth/presentation/auth_gate.dart';
 import 'package:financa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-class FinancaApp extends StatelessWidget {
-  const FinancaApp({required this.bootstrap, super.key});
+class FinancaApp extends StatefulWidget {
+  const FinancaApp({this.startupError, super.key});
 
-  final SupabaseBootstrapResult bootstrap;
+  final Object? startupError;
+
+  @override
+  State<FinancaApp> createState() => _FinancaAppState();
+}
+
+class _FinancaAppState extends State<FinancaApp> {
+  late Object? _error = widget.startupError;
+
+  Future<void> _retry() async {
+    final error = await initializeFirebase();
+    if (mounted) setState(() => _error = error);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +37,18 @@ class FinancaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: bootstrap.isReady
+      // Fixo em português do Brasil: calendário, moeda e textos têm que
+      // concordar mesmo com o celular em outro idioma.
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR'), Locale('pt')],
+      home: _error == null
           ? const AuthGate()
-          : SupabaseConfigurationScreen(
-              configuration: bootstrap.configuration,
-              initializationError: bootstrap.initializationError,
+          : ErrorPage(
+              title: 'Não foi possível iniciar o Finança',
+              description:
+                  'Confira sua internet e tente de novo. Se continuar, '
+                  'feche e abra o aplicativo.',
+              onRetry: _retry,
             ),
     );
   }

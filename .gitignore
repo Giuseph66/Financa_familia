@@ -33,10 +33,25 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Finança: secrets and local Supabase material
+# Finança: secrets and old Supabase material
 .env*
-!.env.example
 dados-supabase
+supabase/.branches/
+supabase/.temp/
+
+# Firebase: local cache and admin credentials
+.firebase/
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+
+# Real bank statements used for manual testing
+*.ofx
+NU_*.csv
+[Nn]ubank*.csv
+[Ff]atura*.pdf
+[Ee]xtrato*.pdf
+
 *.keystore
 *.jks
 key.properties

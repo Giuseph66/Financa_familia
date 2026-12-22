@@ -18,25 +18,19 @@ ThemeData buildAppTheme(Brightness brightness) {
       primary: colors.brand,
       onPrimary: isDark ? colors.ink : Colors.white,
       primaryContainer: isDark ? colors.brandSoft : scheme.primaryContainer,
-      onPrimaryContainer: isDark
-          ? colors.brand
-          : scheme.onPrimaryContainer,
+      onPrimaryContainer: isDark ? colors.brand : scheme.onPrimaryContainer,
       secondary: isDark ? colors.warning : scheme.secondary,
       onSecondary: isDark ? colors.canvas : scheme.onSecondary,
       secondaryContainer: isDark
           ? colors.warningSoft
           : scheme.secondaryContainer,
-      onSecondaryContainer: isDark
-          ? colors.ink
-          : scheme.onSecondaryContainer,
+      onSecondaryContainer: isDark ? colors.ink : scheme.onSecondaryContainer,
       tertiary: isDark ? colors.lilac : scheme.tertiary,
       onTertiary: isDark ? colors.canvas : scheme.onTertiary,
       tertiaryContainer: isDark
           ? colors.surfaceRaised
           : scheme.tertiaryContainer,
-      onTertiaryContainer: isDark
-          ? colors.lilac
-          : scheme.onTertiaryContainer,
+      onTertiaryContainer: isDark ? colors.lilac : scheme.onTertiaryContainer,
       surface: colors.surface,
       onSurface: colors.ink,
       surfaceContainerHighest: isDark
@@ -190,6 +184,99 @@ ThemeData buildAppTheme(Brightness brightness) {
         fontSize: 18,
         fontWeight: FontWeight.w700,
       ),
+    ),
+
+    chipTheme: ChipThemeData(
+      backgroundColor: colors.surface,
+      selectedColor: colors.brand,
+      checkmarkColor: colors.ink,
+      showCheckmark: false,
+      side: BorderSide(color: colors.lineStrong),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      labelStyle: TextStyle(
+        color: colors.ink,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? colors.brand : null,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) && !isDark
+              ? Colors.white
+              : colors.ink,
+        ),
+        side: WidgetStatePropertyAll(BorderSide(color: colors.lineStrong)),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: AppRadii.small),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ),
+
+    // Desligada precisa ser vista: contorno e bolinha a 3:1 do fundo.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? (isDark ? colors.ink : Colors.white)
+            : colors.inkMuted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.brand
+            : colors.surfaceRaised,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.brand
+            : colors.lineStrong,
+      ),
+    ),
+
+    listTileTheme: ListTileThemeData(
+      iconColor: colors.inkMuted,
+      textColor: colors.ink,
+      titleTextStyle: TextStyle(
+        color: colors.ink,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+      subtitleTextStyle: TextStyle(color: colors.inkMuted, fontSize: 13),
+    ),
+
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.brand,
+      foregroundColor: isDark ? colors.ink : Colors.white,
+      elevation: 0,
+      highlightElevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.medium),
+    ),
+
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: colors.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: colors.brandInk,
+      linearTrackColor: colors.surfaceRaised,
+    ),
+
+    dividerTheme: DividerThemeData(color: colors.line, thickness: 1),
+
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: colors.brandInk,
+      selectionColor: colors.brand.withValues(alpha: 0.45),
+      selectionHandleColor: colors.brandInk,
     ),
 
     dialogTheme: DialogThemeData(

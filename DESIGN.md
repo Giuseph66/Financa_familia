@@ -58,6 +58,19 @@ Receita/despesa sempre têm sinal e ícone além da cor.
 - Conteúdo mobile reserva 100 px no fim para navegação/FAB.
 - Cards só agrupam informação; não são decoração universal.
 
+## Vidro e movimento
+
+- Vidro (`Glass`) só no que flutua: barra inferior e folhas. Lista, valor e
+  formulário ficam em fundo sólido. A folha usa 90% de opacidade, porque nela
+  se lê e se digita.
+- No máximo a barra e uma folha com desfoque por vez no uso comum: desfoque
+  custa caro em celular simples.
+- Com alto contraste ligado no sistema, o vidro vira superfície opaca.
+- Um movimento por ação: o marcador da barra corre até a aba, a aba nova entra
+  do lado certo, o saldo corre até o valor novo, o botão cede sob o dedo.
+- Saída sempre mais curta que a entrada; curvas `easeOut`, sem quique.
+- Toda duração passa por `motion()`, que zera com "remover animações".
+
 ## Comportamento
 
 - Todo controle visível conclui ação ou explica indisponibilidade.

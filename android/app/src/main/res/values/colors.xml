@@ -9,4 +9,7 @@
          dark-only, então em celular no modo claro o padrão do Flutter
          daria um flash branco antes do primeiro frame. -->
     <color name="launch_background">#0A0A0C</color>
+    <color name="widget_surface">#131316</color>
+    <color name="widget_raised">#26262C</color>
+    <color name="widget_brand">#416F96</color>
 </resources>
